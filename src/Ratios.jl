@@ -10,7 +10,7 @@ API summary:
 """
 module Ratios
 
-import Base: convert, promote_rule, *, /, +, -, ^, ==, decompose, isinteger
+import Base: convert, promote_rule, *, /, +, -, ^, ==, <, <=, isless, decompose, isinteger
 
 
 export SimpleRatio, common_denominator
@@ -96,6 +96,18 @@ function ==(x::AbstractFloat, q::SimpleRatio)
 end
 
 ==(q::SimpleRatio, x::AbstractFloat) = x == q
+
+# Ordering. Cross-multiplication preserves the order only when the product of the
+# denominators is positive, so account for negative denominators.
+function <(x::SimpleRatio, y::SimpleRatio)
+    a, b = x.num*y.den, y.num*x.den
+    return (x.den > 0) == (y.den > 0) ? a < b : a > b
+end
+function <=(x::SimpleRatio, y::SimpleRatio)
+    a, b = x.num*y.den, y.num*x.den
+    return (x.den > 0) == (y.den > 0) ? a <= b : a >= b
+end
+isless(x::SimpleRatio, y::SimpleRatio) = x < y
 
 decompose(x::SimpleRatio) = x.num, 0, x.den
 
