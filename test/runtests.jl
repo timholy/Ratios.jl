@@ -40,6 +40,20 @@ using FixedPointNumbers
     @test SimpleRatio(11, 10) == 11//10
     @test 1//3 + SimpleRatio(1, 5) == 8//15
 
+    # ordering (also needed by `isapprox` on Julia 1.14+)
+    @test r < r2 && r <= r2 && !(r2 < r) && !(r2 <= r)
+    @test r <= r && !(r < r)
+    @test SimpleRatio(2,4) <= r <= SimpleRatio(2,4)
+    @test SimpleRatio(1,-2) < SimpleRatio(1,3) && SimpleRatio(1,3) > SimpleRatio(1,-2)
+    @test SimpleRatio(-1,-2) > SimpleRatio(1,3)
+    @test SimpleRatio(0x01,0x02) < SimpleRatio(0x02,0x03)
+    @test r < 1 && 0 < r && r > 0 && 1 > r
+    @test r < 0.6 && 0.4 < r
+    @test isless(r, r2) && !isless(r2, r)
+    @test sort([r2, SimpleRatio(1,3), r]) == [SimpleRatio(1,3), r, r2]
+    @test SimpleRatio(2,1) ≈ 2 && 2 ≈ SimpleRatio(2,1)
+    @test SimpleRatio(1,3) ≈ 1/3
+
     @test isfinite(SimpleRatio(0,0)) == false
     @test isfinite(SimpleRatio(1,0)) == false
     @test isfinite(SimpleRatio(2,1)) == true
